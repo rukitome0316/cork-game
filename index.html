@@ -33,7 +33,535 @@
   .wrap{width:min(100%,460px);padding:16px;position:relative;z-index:1}
   h1{text-align:center;margin:10px 0 4px;font-size:30px;font-weight:800;letter-spacing:1px;color:#fff;
     text-shadow:0 3px 0 #2b6cb0,0 6px 14px rgba(0,0,0,.4)}
+  h1 span{color:var(--accent)}<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>ペンギン危機一髪</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b1d3a; --panel:rgba(255,255,255,.08); --panel2:rgba(255,255,255,.14);
+    --text:#f4f9ff; --sub:#a9c4e4; --accent:#ffb703; --accent-dark:#c77d00;
+    --blue:#4dabf7; --green:#51cf66; --orange:#ff922b; --purple:#cc5de8; --red:#ff4d6d;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;color:var(--text);
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
+    background:linear-gradient(180deg,#071631 0%,#0e2b55 55%,#17497a 100%);
+    display:flex;justify-content:center;overflow-x:hidden;position:relative}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.8;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 8%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 28% 18%,#fff 50%,transparent 51%),
+      radial-gradient(2px 2px at 47% 6%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 63% 15%,#fff 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 82% 9%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 92% 24%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 6% 30%,#fff 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 74% 30%,#fff 50%,transparent 51%);}
+  body::after{content:"";position:fixed;left:-20%;right:-20%;top:-30%;height:60%;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 100%,rgba(120,255,200,.13),transparent 60%);filter:blur(10px)}
+  .wrap{width:min(100%,460px);padding:16px;position:relative;z-index:1}
+  h1{text-align:center;margin:10px 0 4px;font-size:30px;font-weight:800;letter-spacing:1px;color:#fff;
+    text-shadow:0 3px 0 #2b6cb0,0 6px 14px rgba(0,0,0,.4)}
   h1 span{color:var(--accent)}
+  .tag{text-align:center;color:var(--sub);font-size:13px;margin-bottom:16px}
+  .card{background:var(--panel);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);
+    border-radius:18px;padding:16px;margin-bottom:12px}
+  .card h2{margin:0 0 10px;font-size:16px}
+  .row{display:flex;gap:8px;margin-bottom:8px}
+  input[type=text]{flex:1;padding:11px 14px;border-radius:12px;border:none;font-size:16px;font-family:inherit;background:#fff;color:#1b2a44}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-size:16px;font-weight:800;padding:13px 16px}
+  .btn{background:var(--accent);color:#3b2400;width:100%;box-shadow:0 4px 0 var(--accent-dark);transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-dark)}
+  .btn.sub{background:var(--panel2);color:var(--text);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .del{background:var(--panel2);color:var(--text);padding:0 14px}
+  .rules{margin:0;padding-left:18px}
+  .rules li{margin:5px 0;font-size:14px;color:var(--sub)}
+  .rules b{color:var(--text)}
+  .note{font-size:12px;color:var(--sub);margin-top:6px}
+  .hidden{display:none!important}
+
+  /* game header */
+  .turn{text-align:center;padding:12px;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.12);margin-bottom:8px}
+  .turn .name{font-size:26px;font-weight:800;color:var(--accent)}
+  .turn .info{font-size:14px;color:var(--sub);margin-top:2px;min-height:20px}
+  .dir{font-size:12px;color:var(--sub);text-align:center;margin-bottom:6px}
+  .order{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:4px}
+  .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--panel);color:var(--sub)}
+  .chip.now{background:var(--accent);color:#3b2400;font-weight:800}
+
+  /* stage */
+  .stage{position:relative;width:100%;aspect-ratio:400/460;margin:0 auto}
+  .stage > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #penguin,#penguinInner,#iceberg{transform-box:fill-box;transform-origin:50% 100%}
+  #penguinInner{animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+  #penguinInner.nervous{animation:nervous .22s linear infinite}
+  @keyframes nervous{0%,100%{transform:translate(0,2px) rotate(0)}25%{transform:translate(-2px,2px) rotate(-2deg)}75%{transform:translate(2px,2px) rotate(2deg)}}
+  #sweat{opacity:0;transition:opacity .3s}
+  #penguinInner.nervous #sweat{opacity:1}
+  #penguin.fly{animation:fly 1.3s cubic-bezier(.15,.75,.35,1) forwards;transform-origin:50% 50%}
+  @keyframes fly{0%{transform:translateY(0) rotate(0) scale(1)}15%{transform:translateY(20px) scale(1.05,.9)}
+    100%{transform:translateY(-640px) rotate(600deg) scale(1.2)}}
+  #iceberg.hit{animation:hit .4s ease-out}
+  @keyframes hit{0%,100%{transform:translateY(0)}30%{transform:translateY(8px) scaleY(.97)}60%{transform:translateY(-3px)}}
+
+  .hole{position:absolute;width:8.6%;aspect-ratio:1/.82;transform:translate(-50%,-50%);border:none;border-radius:50%;padding:0;
+    background:radial-gradient(ellipse at 50% 30%,#061226 0 45%,#0f2c52 68%,#2a5d93 100%);
+    box-shadow:inset 0 4px 6px rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.85),0 -1px 0 rgba(80,140,200,.5);
+    transition:transform .1s}
+  .hole:not(.stabbed):active{transform:translate(-50%,-50%) scale(.88)}
+  .hole.stabbed{cursor:default}
+  .hole .pick{position:absolute;left:50%;bottom:35%;width:115%;height:263%;overflow:visible;transform-origin:50% 100%;pointer-events:none;
+    transform:translateX(-50%) rotate(var(--rot,0deg));filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));
+    animation:pickIn .4s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes pickIn{from{transform:translateX(-50%) translateY(-60%) rotate(var(--rot,0deg)) scale(.5);opacity:0}}
+  .hole .label{position:absolute;top:-30%;left:78%;z-index:2;animation:badgeIn .45s .15s cubic-bezier(.3,1.8,.5,1) both;font-size:12px;line-height:20px;width:22px;height:22px;text-align:center;font-weight:800;
+    color:#fff;background:var(--c);border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+  .hole .label:empty{display:none}
+  @keyframes badgeIn{from{transform:scale(0) rotate(-90deg)}}
+
+  /* screen & turn animations */
+  .screen-in{animation:screenIn .45s cubic-bezier(.2,.8,.3,1) both}
+  .screen-out{animation:screenOut .25s ease-in both}
+  @keyframes screenIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
+  @keyframes screenOut{to{opacity:0;transform:translateY(-16px) scale(.97)}}
+  .turn.anim{animation:turnIn .5s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes turnIn{0%{transform:rotateX(90deg);opacity:0}100%{transform:rotateX(0);opacity:1}}
+  .turn.anim .name{animation:nameGlow 1s ease-out}
+  @keyframes nameGlow{0%{text-shadow:0 0 0 rgba(255,183,3,0)}40%{text-shadow:0 0 18px rgba(255,183,3,.9)}100%{text-shadow:0 0 0 rgba(255,183,3,0)}}
+  .turn .info.anim{animation:infoPop .35s ease-out}
+  @keyframes infoPop{0%{transform:scale(1.15);color:#fff}100%{transform:scale(1)}}
+  .pending{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+  .pending span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;font-size:11px;color:#fff;background:var(--c)}
+  .chip{transition:background .3s,color .3s}
+
+  /* event log */
+  .log{margin-top:12px;padding:12px 14px}
+  .log h2{font-size:14px;margin:0 0 8px;color:var(--sub)}
+  #log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  #log li{font-size:13px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);border-left:4px solid var(--c,#7aa7d6);
+    animation:logIn .4s cubic-bezier(.2,.9,.3,1.2) both}
+  #log li:first-child{background:rgba(255,255,255,.13)}
+  #log li:nth-child(n+5){opacity:.6}
+  #log li b{color:#fff}
+  @keyframes logIn{from{opacity:0;transform:translateX(-20px)}}
+  .snow{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 0 6px #fff;
+    animation:snow 1.4s ease-out forwards}
+  @keyframes snow{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  .remain{text-align:center;color:var(--sub);font-size:13px;margin-top:10px}
+  .remain b{color:#fff;font-size:16px}
+
+  /* toast & modal */
+  .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
+    background:var(--c,#333);color:#fff;padding:18px 28px;border-radius:20px;font-size:24px;font-weight:800;
+    text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:.2s;z-index:20;max-width:90vw}
+  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .toast small{display:block;font-size:14px;font-weight:500;margin-top:4px}
+  .modal{animation:fadeIn .2s both;position:fixed;inset:0;background:rgba(3,10,25,.7);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+  @keyframes fadeIn{from{opacity:0}}
+  .modal .box{animation:boxIn .4s cubic-bezier(.3,1.5,.5,1) both;background:#13335e;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px;width:min(100%,380px);text-align:center}
+  .modal h3{margin:0 0 6px;font-size:24px}
+  @keyframes boxIn{from{transform:scale(.7) translateY(20px);opacity:0}}
+  .modal p{color:var(--sub);margin:0 0 14px}
+  .modal .list{display:grid;gap:8px;margin-bottom:12px}
+  .modal .list button{background:var(--panel2);color:var(--text)}
+  .rank{text-align:left;margin:0 0 14px;padding:0;list-style:none}
+  .rank li{display:flex;justify-content:space-between;padding:7px 12px;border-radius:10px;background:var(--panel);margin-bottom:4px}
+  .rank li.top{background:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Setup ===== -->
+  <section id="setup">
+    <h1>🐧 ペンギン<span>危機一髪</span></h1>
+    <div class="tag">氷山にピックを刺して、ペンギンを飛ばした人の負け！</div>
+    <div class="card">
+      <h2>プレイヤー（2〜10人）</h2>
+      <div id="nameList"></div>
+      <button class="btn sub" id="addBtn">＋ プレイヤーを追加</button>
+    </div>
+    <div class="card">
+      <h2>特別な穴</h2>
+      <ul class="rules">
+        <li><b style="color:var(--blue)">↺ リバース</b>：順番が逆回りになる</li>
+        <li><b style="color:var(--green)">⏭ スキップ</b>：次の人を飛ばす</li>
+        <li><b style="color:var(--purple)">👉 指名</b>：次に刺す人を好きに選べる</li>
+        <li><b style="color:var(--orange)">✌ 2本刺し</b>：次の人は2本連続で刺す</li>
+      </ul>
+      <div class="note">※ どの穴が特別かは刺すまでわかりません</div>
+    </div>
+    <button class="btn" id="startBtn">スタート！</button>
+  </section>
+
+  <!-- ===== Game ===== -->
+  <section id="game" class="hidden">
+    <div class="turn" id="turnCard" style="perspective:600px">
+      <div class="name" id="turnName">-</div>
+      <div class="info" id="turnInfo"></div>
+    </div>
+    <div class="dir" id="dirText"></div>
+    <div class="order" id="order"></div>
+
+    <div class="stage" id="stage">
+      <svg viewBox="0 0 400 460" aria-hidden="true">
+        <defs>
+          <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e8f7ff"/><stop offset=".45" stop-color="#a9dcf7"/><stop offset="1" stop-color="#5aa7d8"/>
+          </linearGradient>
+          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2f7fbf" stop-opacity=".9"/><stop offset="1" stop-color="#0e3a6b" stop-opacity=".95"/>
+          </linearGradient>
+          <radialGradient id="bodyShade" cx=".35" cy=".3" r=".8">
+            <stop offset="0" stop-color="#4b5f8c"/><stop offset="1" stop-color="#1c2645"/>
+          </radialGradient>
+        </defs>
+
+        <!-- penguin (behind the iceberg) -->
+        <g transform="translate(0,-28)"><g id="penguin">
+          <g id="penguinInner" stroke="rgba(255,255,255,.35)" stroke-width="2">
+            <path d="M140 205 Q112 240 132 272 Q148 248 150 212Z" fill="#151d33"/>
+            <path d="M260 205 Q288 240 268 272 Q252 248 250 212Z" fill="#151d33"/>
+            <ellipse cx="200" cy="215" rx="62" ry="82" fill="url(#bodyShade)"/>
+            <ellipse cx="200" cy="238" rx="42" ry="62" fill="#fff"/>
+            <circle cx="181" cy="170" r="22" fill="#fff"/>
+            <circle cx="219" cy="170" r="22" fill="#fff"/>
+            <ellipse cx="200" cy="188" rx="34" ry="24" fill="#fff"/>
+            <circle cx="185" cy="170" r="7.5" fill="#151d33"/>
+            <circle cx="215" cy="170" r="7.5" fill="#151d33"/>
+            <circle cx="187.5" cy="167" r="2.6" fill="#fff"/>
+            <circle cx="217.5" cy="167" r="2.6" fill="#fff"/>
+            <ellipse cx="170" cy="190" rx="8" ry="5" fill="#ff8fab" opacity=".75"/>
+            <ellipse cx="230" cy="190" rx="8" ry="5" fill="#ff8fab" opacity=".75"/>
+            <path d="M189 184 Q200 200 211 184 Q200 177 189 184Z" fill="#ffb703"/>
+            <path d="M189 184 Q200 189 211 184" fill="none" stroke="#c77d00" stroke-width="1.5"/>
+            <path id="sweat" d="M252 140 q8 12 0 18 q-8 -6 0 -18Z" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/>
+          </g>
+        </g></g>
+
+        <!-- iceberg -->
+        <g id="iceberg">
+          <path d="M40 232 Q60 205 110 212 Q150 196 200 208 Q250 196 290 212 Q340 205 360 232 L332 440 Q200 462 68 440 Z" fill="url(#ice)"/>
+          <path d="M70 260 L105 430" stroke="#ffffff" stroke-opacity=".5" stroke-width="3" fill="none"/>
+          <path d="M318 270 L300 425" stroke="#2f7fbf" stroke-opacity=".25" stroke-width="4" fill="none"/>
+          <path d="M200 250 L170 300 L230 330 L205 400" stroke="#ffffff" stroke-opacity=".25" stroke-width="2" fill="none"/>
+          <path d="M40 232 Q60 205 110 212 Q150 196 200 208 Q250 196 290 212 Q340 205 360 232
+                   Q350 252 330 245 Q316 260 295 247 Q272 262 250 248 Q226 264 200 249 Q174 264 150 248
+                   Q128 262 106 247 Q86 260 70 245 Q50 252 40 232Z" fill="#ffffff"/>
+          <path d="M60 226 Q100 210 150 214" stroke="#e3f3ff" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- sea -->
+        <path d="M-40 432 Q10 420 60 432 T160 432 T260 432 T360 432 T460 432 L460 460 L-40 460Z" fill="url(#sea)"/>
+        <path d="M-40 440 Q10 430 60 440 T160 440 T260 440 T360 440 T460 440" stroke="#bfe6ff" stroke-opacity=".5" stroke-width="2" fill="none"/>
+      </svg>
+      <div id="holes"></div>
+    </div>
+    <div class="remain" id="remain"></div>
+    <div class="card log">
+      <h2>📜 特別ルールの記録</h2>
+      <ul id="log"></ul>
+    </div>
+    <div style="margin-top:14px">
+      <button class="btn sub" id="quitBtn">メンバー変更</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="stickG" x1="0" x2="1"><stop offset="0" stop-color="#b8892f"/><stop offset=".45" stop-color="#ffe9a8"/><stop offset="1" stop-color="#a8791f"/></linearGradient>
+    <radialGradient id="shine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+<div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+(() => {
+  const SPECIALS = {
+    reverse:   { label:"↺ リバース", icon:"↺", color:"var(--blue)", hex:"#4dabf7",   desc:"順番が逆回りに！" },
+    skip:      { label:"⏭ スキップ", icon:"⏭", color:"var(--green)", hex:"#51cf66",  desc:"次の人を飛ばす！" },
+    designate: { label:"👉 指名", icon:"👉", color:"var(--purple)", hex:"#cc5de8", desc:"次に刺す人を指名できる！" },
+    double:    { label:"✌ 2本刺し", icon:"✌", color:"var(--orange)", hex:"#ff922b", desc:"次の人は2本連続！" },
+  };
+  const ROWS = [ {y:63, x0:21.5, x1:78.5}, {y:71.5, x0:23, x1:77}, {y:80, x0:24.5, x1:75.5}, {y:88.5, x0:26, x1:74} ];
+  const COLS = 6;
+  const NORMAL_COLORS = ["#ff6b6b","#ffd43b","#69db7c","#74c0fc","#f783ac","#ffa94d"];
+
+  const $ = id => document.getElementById(id);
+  const TOPPERS = {
+    star:  c=>`<polygon points="${starPts(20,13,11,5)}" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`,
+    heart: c=>`<path d="M20 25 C7 16 7 5 14 4 C17 3.6 19 5.5 20 7.5 C21 5.5 23 3.6 26 4 C33 5 33 16 20 25Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`,
+    gem:   c=>`<polygon points="20,2 31,11 20,25 9,11" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><polyline points="9,11 31,11" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" fill="none"/>`,
+    pearl: c=>`<circle cx="20" cy="13" r="10" fill="${c}" stroke="#fff" stroke-width="1.5"/><circle cx="20" cy="13" r="5.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>`,
+    flag:  c=>`<path d="M21.5 3 Q30 5 37 3 Q34 9 37 15 Q30 17 21.5 15Z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`,
+  };
+  const TOPPER_KEYS = Object.keys(TOPPERS);
+  function starPts(cx,cy,R,r){ const pts=[]; for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, rad=k%2?r:R; pts.push((cx+Math.cos(a)*rad).toFixed(1)+","+(cy+Math.sin(a)*rad).toFixed(1)); } return pts.join(" "); }
+  function addPick(el, color, shape){
+    const key = shape || TOPPER_KEYS[Math.floor(Math.random()*TOPPER_KEYS.length)];
+    const rot = (Math.random()*30-15).toFixed(1);
+    el.style.setProperty("--rot", rot+"deg");
+    const svg = `<svg class="pick" viewBox="4 0 32 60"><rect x="18.5" y="12" width="3" height="46" rx="1.5" fill="url(#stickG)"/>`+
+      `<path d="M18.5 58 L20 60 L21.5 58Z" fill="#a8791f"/>`+TOPPERS[key](color)+
+      `<circle cx="16" cy="9" r="6" fill="url(#shine)"/></svg>`;
+    el.insertAdjacentHTML("afterbegin", svg);
+  }
+
+  const state = { lastCur:-1, players:[], losses:{}, cur:0, dir:1, stabsLeft:1, pending:[], holes:[], over:false, colorIdx:0 };
+
+  /* ---------- Sound ---------- */
+  let ac;
+  function audio(){ if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); return ac; }
+  function tone(freq, dur, type="sine", vol=.2, endFreq){
+    try{
+      const a=audio(), o=a.createOscillator(), g=a.createGain();
+      o.type=type; o.frequency.value=freq;
+      if(endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, a.currentTime+dur);
+      g.gain.value=vol; g.gain.exponentialRampToValueAtTime(.001, a.currentTime+dur);
+      o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+dur);
+    }catch(e){}
+  }
+  function boing(){
+    tone(160,.6,"triangle",.35,900);
+    setTimeout(()=>tone(300,.5,"sine",.25,1400),80);
+    try{
+      const a=audio(), len=a.sampleRate*.25, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);
+      const s=a.createBufferSource(), g=a.createGain(); g.gain.value=.5;
+      s.buffer=buf; s.connect(g).connect(a.destination); s.start();
+    }catch(e){}
+  }
+
+  /* ---------- Setup ---------- */
+  function addNameRow(val=""){
+    const list=$("nameList");
+    if(list.children.length>=10) return;
+    const row=document.createElement("div"); row.className="row";
+    const inp=document.createElement("input"); inp.type="text"; inp.maxLength=10;
+    inp.placeholder="プレイヤー"+(list.children.length+1); inp.value=val;
+    const del=document.createElement("button"); del.className="del"; del.textContent="×";
+    del.onclick=()=>{ if(list.children.length>2) row.remove(); };
+    row.append(inp,del); list.append(row);
+  }
+  ["","","",""].forEach(v=>addNameRow(v));
+  $("addBtn").onclick=()=>addNameRow();
+
+  $("startBtn").onclick=()=>{
+    const names=[...$("nameList").querySelectorAll("input")].map(i=>i.value.trim()||i.placeholder);
+    const uniq=[]; names.forEach(n=>{ let x=n,k=2; while(uniq.includes(x)) x=n+k++; uniq.push(x); });
+    if(uniq.length<2) return;
+    state.players=uniq; state.losses={}; uniq.forEach(n=>state.losses[n]=0);
+    audio();
+    newRound(Math.floor(Math.random()*uniq.length));
+    switchScreen("setup","game");
+  };
+  $("quitBtn").onclick=()=>{ closeModal(); switchScreen("game","setup"); };
+  function switchScreen(from,to){
+    const a=$(from), b=$(to);
+    a.classList.remove("screen-in"); a.classList.add("screen-out");
+    setTimeout(()=>{
+      a.classList.add("hidden"); a.classList.remove("screen-out");
+      b.classList.remove("hidden"); b.classList.remove("screen-in"); void b.offsetWidth; b.classList.add("screen-in");
+      window.scrollTo({top:0});
+    },230);
+  }
+
+  /* ---------- Round ---------- */
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+  function newRound(startIdx){
+    const total=ROWS.length*COLS;
+    const types=["hit","reverse","reverse","skip","skip","designate","designate","double","double"];
+    while(types.length<total) types.push("normal");
+    shuffle(types);
+    state.holes=types.map(t=>({type:t, stabbed:false}));
+    state.cur=startIdx; state.dir=1; state.stabsLeft=1; state.pending=[]; state.over=false; state.lastCur=-1;
+    $("log").innerHTML=""; addLog("ゲームスタート！ 最初は <b>"+esc(state.players[startIdx])+"</b>");
+    const p=$("penguin"); p.classList.remove("fly"); void p.getBoundingClientRect();
+    renderHoles(); updateTurn();
+  }
+
+  function renderHoles(){
+    const box=$("holes"); box.innerHTML="";
+    state.holes.forEach((h,i)=>{
+      const r=ROWS[Math.floor(i/COLS)], c=i%COLS;
+      const x=r.x0+(r.x1-r.x0)*c/(COLS-1);
+      const b=document.createElement("button");
+      b.className="hole"; b.style.left=x+"%"; b.style.top=r.y+"%";
+      b.setAttribute("aria-label","穴"+(i+1));
+      b.innerHTML='<span class="label"></span>';
+      b.onclick=()=>stab(i,b);
+      box.append(b);
+    });
+    updateRemain();
+  }
+
+  function remaining(){ return state.holes.filter(h=>!h.stabbed).length; }
+  function updateRemain(){
+    const n=remaining();
+    $("remain").innerHTML="残りの穴：<b>"+n+"</b>";
+    $("penguinInner").classList.toggle("nervous", n<=8 && !state.over);
+  }
+
+  /* ---------- Turn ---------- */
+  function mod(n,m){ return ((n%m)+m)%m; }
+  function updateTurn(){
+    const p=state.players[state.cur];
+    $("turnName").textContent=p+" の番";
+    const info=$("turnInfo");
+    info.innerHTML = (state.stabsLeft>1 ? "✌ あと "+state.stabsLeft+" 本刺してください" : "1本刺してください") +
+      (state.pending.length ? "<span class='pending' title='この番の終わりに発動'>"+state.pending.map(e=>"<span style='--c:"+SPECIALS[e].hex+"'>"+SPECIALS[e].icon+"</span>").join("")+"</span>" : "");
+    if(state.cur!==state.lastCur){
+      const card=$("turnCard"); card.classList.remove("anim"); void card.offsetWidth; card.classList.add("anim");
+      state.lastCur=state.cur;
+    }else{
+      info.classList.remove("anim"); void info.offsetWidth; info.classList.add("anim");
+    }
+    $("dirText").textContent= state.dir===1 ? "順番：→ 時計回り" : "順番：← 逆回り";
+    const ord=$("order"); ord.innerHTML="";
+    for(let k=0;k<state.players.length;k++){
+      const idx=mod(state.cur+state.dir*k, state.players.length);
+      const s=document.createElement("span"); s.className="chip"+(k===0?" now":"");
+      s.textContent=state.players[idx]; ord.append(s);
+    }
+  }
+
+  function stab(i, el){
+    const h=state.holes[i];
+    if(state.over || h.stabbed || !$("modal").classList.contains("hidden")) return;
+    h.stabbed=true;
+    el.classList.add("stabbed");
+    if(h.type==="hit"){ el.style.setProperty("--c","#ff4d6d"); addPick(el,"#ff4d6d","star"); lose(); return; }
+
+    if(h.type==="normal"){
+      const col=NORMAL_COLORS[state.colorIdx++ % NORMAL_COLORS.length];
+      el.style.setProperty("--c", col); addPick(el,col);
+      tone(620+Math.random()*200,.07,"triangle",.15);
+    }else{
+      const sp=SPECIALS[h.type];
+      el.style.setProperty("--c", sp.color);
+      el.querySelector(".label").textContent=sp.icon;
+      addPick(el, sp.hex, "star");
+      addLog("<b>"+esc(state.players[state.cur])+"</b> が "+sp.label+"！ "+sp.desc, sp.hex);
+      state.pending.push(h.type);
+      tone(880,.12,"sine",.2); setTimeout(()=>tone(1320,.15,"sine",.2),100);
+      toast(sp.label, sp.desc, sp.color);
+    }
+    updateRemain();
+    state.stabsLeft--;
+    if(state.stabsLeft>0){ updateTurn(); return; }
+    endTurn();
+  }
+
+  function endTurn(){
+    const eff=state.pending; state.pending=[];
+    let steps=1, nextStabs=1, designate=false;
+    eff.forEach(e=>{
+      if(e==="reverse") state.dir*=-1;
+      if(e==="skip") steps++;
+      if(e==="double") nextStabs=Math.min(nextStabs+1, 3);
+      if(e==="designate") designate=true;
+    });
+    const go=idx=>{
+      state.cur=idx; state.stabsLeft=Math.min(nextStabs, remaining());
+      if(eff.length) addLog("→ 次は <b>"+esc(state.players[idx])+"</b>"+(state.stabsLeft>1?"（"+state.stabsLeft+"本刺し）":"")+(state.dir===1?"・時計回り":"・逆回り"));
+      updateTurn();
+    };
+    if(designate){
+      setTimeout(()=>chooseNext(go), eff.length>1?900:700);
+    }else{
+      go(mod(state.cur+state.dir*steps, state.players.length));
+    }
+  }
+
+  function chooseNext(cb){
+    const me=state.players[state.cur];
+    const box=$("modalBox");
+    box.innerHTML="<h3>👉 指名タイム</h3><p>"+esc(me)+" さん、次に刺す人を選んでください</p><div class='list'></div>";
+    const list=box.querySelector(".list");
+    state.players.forEach((p,idx)=>{
+      if(idx===state.cur) return;
+      const b=document.createElement("button"); b.textContent=p;
+      b.onclick=()=>{ closeModal(); addLog("<b>"+esc(me)+"</b> が <b>"+esc(p)+"</b> を指名！", SPECIALS.designate.hex); cb(idx); };
+      list.append(b);
+    });
+    openModal();
+  }
+
+  /* ---------- Lose ---------- */
+  function lose(){
+    state.over=true;
+    $("penguinInner").classList.remove("nervous");
+    const ice=$("iceberg"); ice.classList.remove("hit"); void ice.getBoundingClientRect(); ice.classList.add("hit");
+    boing();
+    $("penguin").classList.add("fly");
+    burst();
+    const loser=state.players[state.cur];
+    state.losses[loser]++;
+    setTimeout(()=>showResult(loser), 1300);
+  }
+
+  function burst(){
+    const stage=$("stage");
+    for(let i=0;i<36;i++){
+      const f=document.createElement("div"); f.className="snow";
+      f.style.left="50%"; f.style.top="45%";
+      const ang=-Math.PI/2+(Math.random()-.5)*2.6, dist=90+Math.random()*220;
+      f.style.setProperty("--dx", Math.cos(ang)*dist+"px");
+      f.style.setProperty("--dy", Math.sin(ang)*dist+"px");
+      const s=6+Math.random()*8; f.style.width=s+"px"; f.style.height=s+"px";
+      f.style.animationDelay=(Math.random()*.2)+"s";
+      stage.append(f); setTimeout(()=>f.remove(),1800);
+    }
+  }
+
+  function showResult(loser){
+    const sorted=[...state.players].sort((a,b)=>state.losses[b]-state.losses[a]);
+    const max=state.losses[sorted[0]];
+    const box=$("modalBox");
+    box.innerHTML="<h3>🐧 ペンギンが飛んだ！</h3><p><b style='color:var(--accent);font-size:20px'>"+esc(loser)+
+      "</b> さんの負け！</p><ul class='rank'>"+
+      sorted.map(p=>"<li class='"+(state.losses[p]===max&&max>0?"top":"")+"'><span>"+esc(p)+"</span><span>"+state.losses[p]+" 回</span></li>").join("")+
+      "</ul>";
+    const again=document.createElement("button"); again.className="btn"; again.textContent="もう一回（負けた人からスタート）";
+    again.onclick=()=>{ closeModal(); newRound(state.players.indexOf(loser)); };
+    const back=document.createElement("button"); back.className="btn sub"; back.style.marginTop="10px"; back.textContent="メンバー変更";
+    back.onclick=()=>$("quitBtn").click();
+    box.append(again,back);
+    openModal();
+  }
+
+  /* ---------- UI helpers ---------- */
+  let toastTimer;
+  function toast(title, sub, color){
+    const t=$("toast"); t.style.setProperty("--c", color);
+    t.innerHTML=esc(title)+"<small>"+esc(sub)+"</small>";
+    t.classList.add("show"); clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>t.classList.remove("show"), 1700);
+  }
+  function addLog(html, color){
+    const li=document.createElement("li"); li.innerHTML=html;
+    if(color) li.style.setProperty("--c", color);
+    const log=$("log"); log.prepend(li);
+    while(log.children.length>8) log.lastChild.remove();
+  }
+  function openModal(){ $("modal").classList.remove("hidden"); }
+  function closeModal(){ $("modal").classList.add("hidden"); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+})();
+</script>
+</body>
+</html>
+
   .tag{text-align:center;color:var(--sub);font-size:13px;margin-bottom:16px}
   .card{background:var(--panel);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);
     border-radius:18px;padding:16px;margin-bottom:12px}
