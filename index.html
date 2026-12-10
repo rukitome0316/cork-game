@@ -68,8 +68,6 @@
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
   #penguinInner.nervous{animation:nervous .22s linear infinite}
   @keyframes nervous{0%,100%{transform:translate(0,2px) rotate(0)}25%{transform:translate(-2px,2px) rotate(-2deg)}75%{transform:translate(2px,2px) rotate(2deg)}}
-  #sweat{opacity:0;transition:opacity .3s}
-  #penguinInner.nervous #sweat{opacity:1}
   #penguin.fly{animation:fly 1.3s cubic-bezier(.15,.75,.35,1) forwards;transform-origin:50% 50%}
   @keyframes fly{0%{transform:translateY(0) rotate(0) scale(1)}15%{transform:translateY(20px) scale(1.05,.9)}
     100%{transform:translateY(-640px) rotate(600deg) scale(1.2)}}
@@ -81,14 +79,26 @@
     box-shadow:inset 0 4px 6px rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.85),0 -1px 0 rgba(80,140,200,.5);
     transition:transform .1s}
   .hole:not(.stabbed):active{transform:translate(-50%,-50%) scale(.88)}
-  .hole.stabbed{cursor:default;z-index:1;
-    background:radial-gradient(ellipse at 50% 50%,#0d2a4d 0 9%,#3f7fb5 13%,#9fd2f0 40%,#cfeaff 75%);
-    box-shadow:inset 0 2px 4px rgba(20,60,110,.35),0 1px 0 rgba(255,255,255,.8)}
+  .hole.stabbed{cursor:default;z-index:1}
   .hole:not(.stabbed){z-index:2}
-  .hole .pick{position:absolute;left:50%;bottom:50%;width:84%;height:148%;overflow:visible;transform-origin:50% 100%;pointer-events:none;
-    transform:translateX(-50%) rotate(var(--rot,0deg));filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));
-    animation:pickIn .4s cubic-bezier(.3,1.6,.5,1) both}
-  @keyframes pickIn{from{transform:translateX(-50%) translateY(-60%) rotate(var(--rot,0deg)) scale(.5);opacity:0}}
+  .hole .plug{position:absolute;inset:-6%;border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at 40% 30%,#fff 0 22%,color-mix(in srgb,var(--c,#bfe6ff) 35%,#fff) 45%,color-mix(in srgb,var(--c,#9fd2f0) 70%,#9fd2f0) 100%);
+    box-shadow:0 2px 0 rgba(255,255,255,.9),0 3px 6px rgba(10,40,80,.35),inset 0 -3px 4px rgba(20,60,110,.25);
+    animation:plugIn .55s cubic-bezier(.2,1.8,.4,1) both}
+  @keyframes plugIn{0%{transform:scale(0) rotate(-120deg);filter:brightness(3)}55%{transform:scale(1.35) rotate(10deg);filter:brightness(1.6)}100%{transform:scale(1) rotate(0);filter:none}}
+  .ring{position:absolute;width:10%;aspect-ratio:1;border-radius:50%;border:4px solid var(--c,#fff);transform:translate(-50%,-50%) scale(.2);
+    pointer-events:none;z-index:5;animation:ring .6s ease-out forwards;box-shadow:0 0 12px var(--c,#fff)}
+  .ring.big{border-width:6px;animation-duration:.8s}
+  @keyframes ring{to{transform:translate(-50%,-50%) scale(3.6);opacity:0;border-width:1px}}
+  .flash{position:absolute;width:14%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:5;
+    background:radial-gradient(circle,#fff 0 20%,color-mix(in srgb,var(--c,#fff) 60%,transparent) 45%,transparent 70%);animation:flash .45s ease-out forwards}
+  @keyframes flash{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+  .spark{position:absolute;pointer-events:none;z-index:6;width:12px;height:12px;border-radius:2px;background:var(--c);
+    transform:translate(-50%,-50%);animation:spark .9s cubic-bezier(.15,.7,.3,1) forwards;box-shadow:0 0 6px var(--c)}
+  .spark.star{width:20px;height:20px;border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+  @keyframes spark{0%{transform:translate(-50%,-50%) scale(1.5) rotate(0)}60%{transform:translate(calc(-50% + var(--dx)*.85),calc(-50% + var(--dy)*.85)) scale(1.1) rotate(calc(var(--rt)*.7));opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(var(--rt));opacity:0}}
+  #iceberg.thump{animation:thump .3s ease-out}
+  @keyframes thump{0%,100%{transform:none}35%{transform:translateY(3px) scaleY(.985)}70%{transform:translateY(-1px)}}
   .hole .label{position:absolute;top:50%;left:50%;margin:-11px 0 0 -11px;z-index:2;animation:badgeIn .45s .15s cubic-bezier(.3,1.8,.5,1) both;font-size:12px;line-height:20px;width:22px;height:22px;text-align:center;font-weight:800;
     color:#fff;background:var(--c);border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.35)}
   .hole .label:empty{display:none}
@@ -159,7 +169,7 @@
   <!-- ===== Setup ===== -->
   <section id="setup">
     <h1>🐧 ペンギン<span>危機一髪</span></h1>
-    <div class="tag">氷山にピックを刺して、ペンギンを飛ばした人の負け！</div>
+    <div class="tag">氷山の穴を1つずつ埋めて、ペンギンを飛ばした人の負け！</div>
     <div class="card">
       <h2>プレイヤー（2〜10人）</h2>
       <div id="nameList"></div>
@@ -170,10 +180,11 @@
       <ul class="rules">
         <li><b style="color:var(--blue)">↺ リバース</b>：順番が逆回りになる</li>
         <li><b style="color:var(--green)">⏭ スキップ</b>：次の人を飛ばす</li>
-        <li><b style="color:var(--purple)">👉 指名</b>：次に刺す人を好きに選べる</li>
-        <li><b style="color:var(--orange)">✌ 2本刺し</b>：次の人は2本連続で刺す</li>
+        <li><b style="color:var(--purple)">👉 指名</b>：次に埋める人を好きに選べる</li>
+        <li><b style="color:var(--orange)">✌ 2連続</b>：次の人は2つ続けて埋める</li>
+        <li><b style="color:var(--red)">☠ 外れ3個</b>：次の人の番だけ外れ穴が3個に増える</li>
       </ul>
-      <div class="note">※ どの穴が特別かは刺すまでわかりません</div>
+      <div class="note">※ どの穴が特別かは埋めるまでわかりません</div>
     </div>
     <button class="btn" id="startBtn">スタート！</button>
   </section>
@@ -202,8 +213,7 @@
         <!-- penguin (behind the iceberg) -->
         <g id="penguin">
           <g id="penguinInner">
-            <image href="canva-%E9%AD%9A%E3%82%92%E6%8C%81%E3%81%A3%E3%81%9F%E3%81%8B%E3%82%8F%E3%81%84%E3%81%84%E3%83%9A%E3%83%B3%E3%82%AE%E3%83%B3-MAHFwyi70z8.png" x="112" y="62" width="176" height="184" preserveAspectRatio="xMidYMid meet"/>
-            <path id="sweat" d="M276 104 q8 12 0 18 q-8 -6 0 -18Z" fill="#8fd3ff" stroke="#fff" stroke-width="1.5"/>
+            <image id="penguinImg" href="canva-%E9%AD%9A%E3%82%92%E6%8C%81%E3%81%A3%E3%81%9F%E3%81%8B%E3%82%8F%E3%81%84%E3%81%84%E3%83%9A%E3%83%B3%E3%82%AE%E3%83%B3-MAHFwyi70z8.png" x="112" y="62" width="176" height="184" preserveAspectRatio="xMidYMid meet"/>
           </g>
         </g>
 
@@ -250,8 +260,9 @@
   const SPECIALS = {
     reverse:   { label:"↺ リバース", icon:"↺", color:"var(--blue)", hex:"#4dabf7",   desc:"順番が逆回りに！" },
     skip:      { label:"⏭ スキップ", icon:"⏭", color:"var(--green)", hex:"#51cf66",  desc:"次の人を飛ばす！" },
-    designate: { label:"👉 指名", icon:"👉", color:"var(--purple)", hex:"#cc5de8", desc:"次に刺す人を指名できる！" },
-    double:    { label:"✌ 2本刺し", icon:"✌", color:"var(--orange)", hex:"#ff922b", desc:"次の人は2本連続！" },
+    designate: { label:"👉 指名", icon:"👉", color:"var(--purple)", hex:"#cc5de8", desc:"次に埋める人を指名できる！" },
+    double:    { label:"✌ 2連続", icon:"✌", color:"var(--orange)", hex:"#ff922b", desc:"次の人は2つ連続！" },
+    danger:    { label:"☠ 外れ3個", icon:"☠", color:"var(--red)", hex:"#ff4d6d", desc:"次の人は外れ穴が3個に！" },
   };
   const ROWS = [ {y:58.5, x0:21.5, x1:78.5}, {y:68.0, x0:23, x1:77}, {y:77.6, x0:24.5, x1:75.5}, {y:87.1, x0:26, x1:74} ];
   const COLS = 6;
@@ -343,12 +354,12 @@
 
   function newRound(startIdx){
     const total=ROWS.length*COLS;
-    const types=["hit","reverse","reverse","skip","skip","designate","designate","double","double"];
+    const types=["hit","reverse","reverse","skip","skip","designate","designate","double","double","danger","danger"];
     while(types.length<total) types.push("normal");
     shuffle(types);
     state.holes=types.map(t=>({type:t, stabbed:false}));
     state.cur=startIdx; state.dir=1; state.stabsLeft=1; state.pending=[]; state.over=false; state.lastCur=-1;
-    state.turnNotes=[]; state.doubleTurn=false; prevRuleKeys=new Set();
+    state.turnNotes=[]; state.doubleTurn=false; state.dangerTurn=false; prevRuleKeys=new Set();
     const p=$("penguin"); p.classList.remove("fly"); void p.getBoundingClientRect();
     renderHoles(); updateTurn();
   }
@@ -373,6 +384,14 @@
     const n=remaining();
     $("remain").innerHTML="残りの穴：<b>"+n+"</b>";
     $("penguinInner").classList.toggle("nervous", n<=8 && !state.over);
+    updateFace();
+  }
+  const FACE_NORMAL="canva-%E9%AD%9A%E3%82%92%E6%8C%81%E3%81%A3%E3%81%9F%E3%81%8B%E3%82%8F%E3%81%84%E3%81%84%E3%83%9A%E3%83%B3%E3%82%AE%E3%83%B3-MAHFwyi70z8.png", FACE_ANX="%E3%81%82%E3%81%9B%E3%82%8B%E3%83%9A%E3%83%B3%E3%82%AE%E3%83%B3%E3%81%A8%E9%9D%92%E3%81%84%E9%AD%9A.png";
+  (new Image()).src=FACE_ANX;
+  function updateFace(){
+    const anx = !state.over && ((state.doubleTurn && state.stabsLeft>0) || state.dangerTurn || remaining()<=8);
+    const img=$("penguinImg"), want=anx?FACE_ANX:FACE_NORMAL;
+    if(img.getAttribute("href")!==want) img.setAttribute("href",want);
   }
 
   /* ---------- Turn ---------- */
@@ -381,7 +400,7 @@
     const p=state.players[state.cur];
     $("turnName").textContent=p+" の番";
     const info=$("turnInfo");
-    info.textContent = state.stabsLeft>1 ? "あと "+state.stabsLeft+" 本刺してください" : "1本刺してください";
+    info.textContent = state.stabsLeft>1 ? "あと "+state.stabsLeft+" つ埋めてください" : "穴を1つ埋めてください";
     renderActive();
     if(state.cur!==state.lastCur){
       const card=$("turnCard"); card.classList.remove("anim"); void card.offsetWidth; card.classList.add("anim");
@@ -396,17 +415,17 @@
     if(state.over || h.stabbed || !$("modal").classList.contains("hidden")) return;
     h.stabbed=true;
     el.classList.add("stabbed");
-    if(h.type==="hit"){ el.style.setProperty("--c","#ff4d6d"); addPick(el,"#ff4d6d","star"); lose(); return; }
+    if(h.type==="hit" || h.tempHit){ el.style.setProperty("--c","#ff4d6d"); fillHole(el,"#ff4d6d",true); lose(); return; }
 
     if(h.type==="normal"){
       const col=NORMAL_COLORS[state.colorIdx++ % NORMAL_COLORS.length];
-      el.style.setProperty("--c", col); addPick(el,col);
+      el.style.setProperty("--c", col); fillHole(el,col,false);
       tone(620+Math.random()*200,.07,"triangle",.15);
     }else{
       const sp=SPECIALS[h.type];
       el.style.setProperty("--c", sp.color);
       el.querySelector(".label").textContent=sp.icon;
-      addPick(el, sp.hex, "star");
+      fillHole(el, sp.hex, true);
       renderActive();
       state.pending.push(h.type);
       tone(880,.12,"sine",.2); setTimeout(()=>tone(1320,.15,"sine",.2),100);
@@ -427,6 +446,7 @@
       if(e==="double") nextStabs=Math.min(nextStabs+1, 3);
       if(e==="designate") designate=true;
     });
+    const danger = eff.includes("danger");
     const n=state.players.length;
     const go=(idx,by)=>{
       const notes=[];
@@ -438,7 +458,16 @@
       }
       state.cur=idx; state.stabsLeft=Math.min(nextStabs, remaining());
       state.doubleTurn = state.stabsLeft>1; state.turnNotes=notes;
-      updateTurn();
+      // 外れ3個: clear previous extra hits, then add 2 for this player's turn
+      state.holes.forEach(h=>{ h.tempHit=false; });
+      state.dangerTurn=false;
+      if(danger){
+        const cand=state.holes.filter(h=>!h.stabbed && h.type==="normal");
+        const pool=cand.length>=2?cand:state.holes.filter(h=>!h.stabbed && h.type!=="hit");
+        shuffle(pool).slice(0,2).forEach(h=>h.tempHit=true);
+        state.dangerTurn=true;
+      }
+      updateTurn(); updateFace();
     };
     if(designate){
       setTimeout(()=>chooseNext(go), eff.length>1?900:700);
@@ -450,7 +479,7 @@
   function chooseNext(cb){
     const me=state.players[state.cur];
     const box=$("modalBox");
-    box.innerHTML="<h3>👉 指名タイム</h3><p>"+esc(me)+" さん、次に刺す人を選んでください</p><div class='list'></div>";
+    box.innerHTML="<h3>👉 指名タイム</h3><p>"+esc(me)+" さん、次に埋める人を選んでください</p><div class='list'></div>";
     const list=box.querySelector(".list");
     state.players.forEach((p,idx)=>{
       if(idx===state.cur) return;
@@ -461,11 +490,32 @@
     openModal();
   }
 
+  /* ---------- Fill effect ---------- */
+  const SPARK_COLORS=["#ffffff","#bfe6ff","#ffd43b","#ff8fab","#69db7c","#74c0fc"];
+  function fillHole(el, color, big){
+    el.insertAdjacentHTML("afterbegin","<span class='plug'></span>");
+    const stage=$("stage"), x=el.style.left, y=el.style.top;
+    const add=(cls,css)=>{ const d=document.createElement("div"); d.className=cls; d.style.left=x; d.style.top=y; d.style.setProperty("--c",color); Object.assign(d.style,css||{}); stage.append(d); setTimeout(()=>d.remove(),1000); return d; };
+    add("flash"); add("ring"+(big?" big":""));
+    if(big) setTimeout(()=>add("ring big"),120);
+    const n=big?22:14;
+    for(let k=0;k<n;k++){
+      const ang=Math.random()*Math.PI*2, dist=(big?45:30)+Math.random()*(big?70:45);
+      const d=add("spark"+(Math.random()<.45?" star":""));
+      d.style.setProperty("--c", Math.random()<.5?color:SPARK_COLORS[k%SPARK_COLORS.length]);
+      d.style.setProperty("--dx",(Math.cos(ang)*dist).toFixed(1)+"px");
+      d.style.setProperty("--dy",(Math.sin(ang)*dist).toFixed(1)+"px");
+      d.style.setProperty("--rt",(Math.random()*720-360).toFixed(0)+"deg");
+    }
+    const ice=$("iceberg"); ice.classList.remove("thump"); void ice.getBoundingClientRect(); ice.classList.add("thump");
+    if(navigator.vibrate) try{ navigator.vibrate(big?40:15); }catch(e){}
+  }
+
   /* ---------- Lose ---------- */
   function lose(){
-    state.over=true;
+    state.over=true; state.dangerTurn=false;
     $("penguinInner").classList.remove("nervous");
-    const ice=$("iceberg"); ice.classList.remove("hit"); void ice.getBoundingClientRect(); ice.classList.add("hit");
+    const ice=$("iceberg"); ice.classList.remove("thump"); ice.classList.remove("hit"); void ice.getBoundingClientRect(); ice.classList.add("hit");
     boing();
     $("penguin").classList.add("fly");
     burst();
@@ -514,9 +564,12 @@
   }
   let prevRuleKeys=new Set();
   function renderActive(){
+    updateFace();
     const items=[];
     if(state.doubleTurn && state.stabsLeft>0)
-      items.push({k:"double",c:SPECIALS.double.hex,ic:"✌",t:"2本刺し",s:esc(state.players[state.cur])+" さんは あと "+state.stabsLeft+" 本"});
+      items.push({k:"double",c:SPECIALS.double.hex,ic:"✌",t:"2連続",s:esc(state.players[state.cur])+" さんは あと "+state.stabsLeft+" つ"});
+    if(state.dangerTurn)
+      items.push({k:"danger",c:SPECIALS.danger.hex,ic:"☠",t:"外れ3個",s:esc(state.players[state.cur])+" さんの番は外れ穴が3個！"});
     if(state.dir===-1)
       items.push({k:"reverse",c:SPECIALS.reverse.hex,ic:"↺",t:"逆回り",s:"順番が逆向きに進んでいます"});
     (state.turnNotes||[]).forEach(x=>items.push(x));
