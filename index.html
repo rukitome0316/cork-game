@@ -81,12 +81,15 @@
     box-shadow:inset 0 4px 6px rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.85),0 -1px 0 rgba(80,140,200,.5);
     transition:transform .1s}
   .hole:not(.stabbed):active{transform:translate(-50%,-50%) scale(.88)}
-  .hole.stabbed{cursor:default}
-  .hole .pick{position:absolute;left:50%;bottom:35%;width:115%;height:263%;overflow:visible;transform-origin:50% 100%;pointer-events:none;
+  .hole.stabbed{cursor:default;z-index:1;
+    background:radial-gradient(ellipse at 50% 50%,#0d2a4d 0 9%,#3f7fb5 13%,#9fd2f0 40%,#cfeaff 75%);
+    box-shadow:inset 0 2px 4px rgba(20,60,110,.35),0 1px 0 rgba(255,255,255,.8)}
+  .hole:not(.stabbed){z-index:2}
+  .hole .pick{position:absolute;left:50%;bottom:50%;width:84%;height:148%;overflow:visible;transform-origin:50% 100%;pointer-events:none;
     transform:translateX(-50%) rotate(var(--rot,0deg));filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));
     animation:pickIn .4s cubic-bezier(.3,1.6,.5,1) both}
   @keyframes pickIn{from{transform:translateX(-50%) translateY(-60%) rotate(var(--rot,0deg)) scale(.5);opacity:0}}
-  .hole .label{position:absolute;top:-30%;left:78%;z-index:2;animation:badgeIn .45s .15s cubic-bezier(.3,1.8,.5,1) both;font-size:12px;line-height:20px;width:22px;height:22px;text-align:center;font-weight:800;
+  .hole .label{position:absolute;top:50%;left:50%;margin:-11px 0 0 -11px;z-index:2;animation:badgeIn .45s .15s cubic-bezier(.3,1.8,.5,1) both;font-size:12px;line-height:20px;width:22px;height:22px;text-align:center;font-weight:800;
     color:#fff;background:var(--c);border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.35)}
   .hole .label:empty{display:none}
   @keyframes badgeIn{from{transform:scale(0) rotate(-90deg)}}
@@ -268,10 +271,12 @@
   function starPts(cx,cy,R,r){ const pts=[]; for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, rad=k%2?r:R; pts.push((cx+Math.cos(a)*rad).toFixed(1)+","+(cy+Math.sin(a)*rad).toFixed(1)); } return pts.join(" "); }
   function addPick(el, color, shape){
     const key = shape || TOPPER_KEYS[Math.floor(Math.random()*TOPPER_KEYS.length)];
-    const rot = (Math.random()*30-15).toFixed(1);
+    const col = +(el.dataset.c||0);
+    const side = col===0 ? 1 : col===COLS-1 ? -1 : (Math.random()<.5?-1:1);
+    const rot = (side*(38+Math.random()*10)).toFixed(1);
     el.style.setProperty("--rot", rot+"deg");
-    const svg = `<svg class="pick" viewBox="4 0 32 60"><rect x="18.5" y="12" width="3" height="46" rx="1.5" fill="url(#stickG)"/>`+
-      `<path d="M18.5 58 L20 60 L21.5 58Z" fill="#a8791f"/>`+TOPPERS[key](color)+
+    const svg = `<svg class="pick" viewBox="4 0 32 46"><rect x="18.5" y="12" width="3" height="32" rx="1.5" fill="url(#stickG)"/>`+
+      `<path d="M18.5 44 L20 46 L21.5 44Z" fill="#a8791f"/>`+TOPPERS[key](color)+
       `<circle cx="16" cy="9" r="6" fill="url(#shine)"/></svg>`;
     el.insertAdjacentHTML("afterbegin", svg);
   }
@@ -356,7 +361,7 @@
       const r=ROWS[Math.floor(i/COLS)], c=i%COLS;
       const x=r.x0+(r.x1-r.x0)*c/(COLS-1);
       const b=document.createElement("button");
-      b.className="hole"; b.style.left=x+"%"; b.style.top=r.y+"%";
+      b.className="hole"; b.dataset.c=c; b.style.left=x+"%"; b.style.top=r.y+"%";
       b.setAttribute("aria-label","穴"+(i+1));
       b.innerHTML='<span class="label"></span>';
       b.onclick=()=>stab(i,b);
