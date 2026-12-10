@@ -106,16 +106,25 @@
   .pending span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;font-size:11px;color:#fff;background:var(--c)}
   .chip{transition:background .3s,color .3s}
 
-  /* event log */
-  .log{margin-top:12px;padding:12px 14px}
-  .log h2{font-size:14px;margin:0 0 8px;color:var(--sub)}
-  #log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-  #log li{font-size:13px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);border-left:4px solid var(--c,#7aa7d6);
-    animation:logIn .4s cubic-bezier(.2,.9,.3,1.2) both}
-  #log li:first-child{background:rgba(255,255,255,.13)}
-  #log li:nth-child(n+5){opacity:.6}
-  #log li b{color:#fff}
-  @keyframes logIn{from{opacity:0;transform:translateX(-20px)}}
+  /* active rules */
+  .active-panel{margin-top:12px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.12)}
+  .ap-title{font-size:13px;color:var(--sub);margin-bottom:10px;font-weight:800;letter-spacing:.5px}
+  #activeRules{display:grid;gap:10px}
+  .rule{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;color:#fff;
+    background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#0b1d3a));
+    box-shadow:0 6px 18px color-mix(in srgb,var(--c) 40%,transparent)}
+  .rule .ic{flex:none;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;
+    background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.65)}
+  .rule:not(.pend) .ic{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{transform:scale(1.1)}}
+  .rule .tt{font-size:22px;font-weight:800;line-height:1.25}
+  .rule .ss{font-size:14px;opacity:.95;margin-top:3px;line-height:1.4}
+  .rule.pend{background:rgba(255,255,255,.04);border:2px dashed var(--c);box-shadow:none}
+  .rule.pend .ic{background:var(--c)}
+  .rule.pend .tt{font-size:18px;color:var(--c)}
+  .rule.new{animation:ruleIn .5s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes ruleIn{from{transform:scale(.6);opacity:0}}
+  .no-rule{color:var(--sub);font-size:14px;text-align:center;padding:12px 0}
   .snow{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 0 6px #fff;
     animation:snow 1.4s ease-out forwards}
   @keyframes snow{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
@@ -216,9 +225,9 @@
       <div id="holes"></div>
     </div>
     <div class="remain" id="remain"></div>
-    <div class="card log">
-      <h2>📜 特別ルールの記録</h2>
-      <ul id="log"></ul>
+    <div class="active-panel">
+      <div class="ap-title">⚡ いま適用中のルール</div>
+      <div id="activeRules"></div>
     </div>
     <div style="margin-top:14px">
       <button class="btn sub" id="quitBtn">メンバー変更</button>
@@ -336,7 +345,7 @@
     shuffle(types);
     state.holes=types.map(t=>({type:t, stabbed:false}));
     state.cur=startIdx; state.dir=1; state.stabsLeft=1; state.pending=[]; state.over=false; state.lastCur=-1;
-    $("log").innerHTML=""; addLog("ゲームスタート！ 最初は <b>"+esc(state.players[startIdx])+"</b>");
+    state.turnNotes=[]; state.doubleTurn=false; prevRuleKeys=new Set();
     const p=$("penguin"); p.classList.remove("fly"); void p.getBoundingClientRect();
     renderHoles(); updateTurn();
   }
@@ -369,8 +378,8 @@
     const p=state.players[state.cur];
     $("turnName").textContent=p+" の番";
     const info=$("turnInfo");
-    info.innerHTML = (state.stabsLeft>1 ? "✌ あと "+state.stabsLeft+" 本刺してください" : "1本刺してください") +
-      (state.pending.length ? "<span class='pending' title='この番の終わりに発動'>"+state.pending.map(e=>"<span style='--c:"+SPECIALS[e].hex+"'>"+SPECIALS[e].icon+"</span>").join("")+"</span>" : "");
+    info.textContent = state.stabsLeft>1 ? "あと "+state.stabsLeft+" 本刺してください" : "1本刺してください";
+    renderActive();
     if(state.cur!==state.lastCur){
       const card=$("turnCard"); card.classList.remove("anim"); void card.offsetWidth; card.classList.add("anim");
       state.lastCur=state.cur;
@@ -402,7 +411,7 @@
       el.style.setProperty("--c", sp.color);
       el.querySelector(".label").textContent=sp.icon;
       addPick(el, sp.hex, "star");
-      addLog("<b>"+esc(state.players[state.cur])+"</b> が "+sp.label+"！ "+sp.desc, sp.hex);
+      renderActive();
       state.pending.push(h.type);
       tone(880,.12,"sine",.2); setTimeout(()=>tone(1320,.15,"sine",.2),100);
       toast(sp.label, sp.desc, sp.color);
@@ -422,9 +431,17 @@
       if(e==="double") nextStabs=Math.min(nextStabs+1, 3);
       if(e==="designate") designate=true;
     });
-    const go=idx=>{
+    const n=state.players.length;
+    const go=(idx,by)=>{
+      const notes=[];
+      if(by){
+        notes.push({k:"designate",c:SPECIALS.designate.hex,ic:"👉",t:"指名",s:esc(by)+" さんが "+esc(state.players[idx])+" さんを指名"});
+      }else if(steps>1){
+        const sk=[]; for(let k=1;k<steps;k++) sk.push(esc(state.players[mod(state.cur+state.dir*k,n)]));
+        notes.push({k:"skip",c:SPECIALS.skip.hex,ic:"⏭",t:"スキップ",s:sk.join("・")+" さんの番は飛ばされました"});
+      }
       state.cur=idx; state.stabsLeft=Math.min(nextStabs, remaining());
-      if(eff.length) addLog("→ 次は <b>"+esc(state.players[idx])+"</b>"+(state.stabsLeft>1?"（"+state.stabsLeft+"本刺し）":"")+(state.dir===1?"・時計回り":"・逆回り"));
+      state.doubleTurn = state.stabsLeft>1; state.turnNotes=notes;
       updateTurn();
     };
     if(designate){
@@ -442,7 +459,7 @@
     state.players.forEach((p,idx)=>{
       if(idx===state.cur) return;
       const b=document.createElement("button"); b.textContent=p;
-      b.onclick=()=>{ closeModal(); addLog("<b>"+esc(me)+"</b> が <b>"+esc(p)+"</b> を指名！", SPECIALS.designate.hex); cb(idx); };
+      b.onclick=()=>{ closeModal(); cb(idx, me); };
       list.append(b);
     });
     openModal();
@@ -499,11 +516,23 @@
     t.classList.add("show"); clearTimeout(toastTimer);
     toastTimer=setTimeout(()=>t.classList.remove("show"), 1700);
   }
-  function addLog(html, color){
-    const li=document.createElement("li"); li.innerHTML=html;
-    if(color) li.style.setProperty("--c", color);
-    const log=$("log"); log.prepend(li);
-    while(log.children.length>8) log.lastChild.remove();
+  let prevRuleKeys=new Set();
+  function renderActive(){
+    const items=[];
+    if(state.doubleTurn && state.stabsLeft>0)
+      items.push({k:"double",c:SPECIALS.double.hex,ic:"✌",t:"2本刺し",s:esc(state.players[state.cur])+" さんは あと "+state.stabsLeft+" 本"});
+    if(state.dir===-1)
+      items.push({k:"reverse",c:SPECIALS.reverse.hex,ic:"↺",t:"逆回り",s:"順番が逆向きに進んでいます"});
+    (state.turnNotes||[]).forEach(x=>items.push(x));
+    state.pending.forEach((e,i)=>{
+      const sp=SPECIALS[e];
+      items.push({k:"pend-"+e+i,c:sp.hex,ic:sp.icon,t:sp.label.replace(/^\S+\s/,"")+" 発動予定",s:"この番が終わると発動："+sp.desc,pend:true});
+    });
+    const box=$("activeRules");
+    if(!items.length){ box.innerHTML="<div class='no-rule'>いまは特別ルールなし</div>"; prevRuleKeys=new Set(); return; }
+    box.innerHTML=items.map(x=>"<div class='rule"+(x.pend?" pend":"")+(prevRuleKeys.has(x.k)?"":" new")+"' style='--c:"+x.c+"'>"+
+      "<div class='ic'>"+x.ic+"</div><div><div class='tt'>"+x.t+"</div><div class='ss'>"+x.s+"</div></div></div>").join("");
+    prevRuleKeys=new Set(items.map(x=>x.k));
   }
   function openModal(){ $("modal").classList.remove("hidden"); }
   function closeModal(){ $("modal").classList.add("hidden"); }
